@@ -48,3 +48,9 @@ A newly elected leader sets the progresses of all the followers to `probe` state
 A progress changes to `replicate` when the follower replies with a non-rejection `msgAppResp`, which implies that it has matched the index sent. At this point, leader starts to stream log entries to the follower fast. The progress will fall back to `probe` when the follower replies a rejection `msgAppResp` or the link layer reports the follower is unreachable. We aggressively reset `next` to `match`+1 since if we receive any `msgAppResp` soon, both `match` and `next` will increase directly to the `index` in `msgAppResp`. (We might end up with sending some duplicate entries when aggressively reset `next` too low.  see open question)
 
 A progress changes from `probe` to `snapshot` when the follower falls very far behind and requires a snapshot. After sending `msgSnap`, the leader waits until the success, failure or abortion of the previous snapshot sent. The progress will go back to `probe` after the sending result is applied.
+
+------------------
+------------------
+
+raft 论文只说了 `nextIndex` 应该从大往小了降，如果过高，则 follower huij调低。而 `nextIndex` 过低的情况却没有考虑。
+其实 `nextIndex` 过低并不会破坏正确性，只会把旧日志重发。所以我们在许多场景下都可以贪心地把 `nextIndex` 设为 `matchIndex+1`。
