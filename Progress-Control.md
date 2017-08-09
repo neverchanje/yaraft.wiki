@@ -52,5 +52,5 @@ A progress changes from `probe` to `snapshot` when the follower falls very far b
 ------------------
 ------------------
 
-raft 论文只说了 `nextIndex` 应该从大往小了降，如果过高，则 follower huij调低。而 `nextIndex` 过低的情况却没有考虑。
+raft 论文只说了 `nextIndex` 应该从大往小了降，如果过高，则 follower 回绝，leader 就会将 `nextIndex` 调低。而 `nextIndex` 过低的情况却没有考虑。
 其实 `nextIndex` 过低并不会破坏正确性，只会把旧日志重发。所以我们在许多场景下都可以贪心地把 `nextIndex` 设为 `matchIndex+1`。
